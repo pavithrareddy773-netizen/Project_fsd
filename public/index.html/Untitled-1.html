@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe Finder</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #fff7e6;
+        text-align: center;
+        padding: 40px;
+      }
+      input {
+        padding: 10px;
+        width: 250px;
+        border: 2px solid #ff9800;
+        border-radius: 8px;
+        margin-right: 10px;
+      }
+      button {
+        padding: 10px 15px;
+        background-color: #ff9800;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .recipe {
+        background: #fff;
+        margin: 20px auto;
+        padding: 15px;
+        border-radius: 10px;
+        width: 400px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      }
+      img {
+        width: 100%;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🍛 Recipe Finder App</h1>
+    <input type="text" id="recipeInput" placeholder="Enter recipe name..." />
+    <button onclick="findRecipe()">Search</button>
+    <div id="result"></div>
+
+    <script>
+      async function findRecipe() {
+        const name = document.getElementById("recipeInput").value;
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "Searching...";
+
+        try {
+          const response = await fetch(`http://localhost:5000/recipes/${name}`);
+          const data = await response.json();
+
+          if (!data.length) {
+            resultDiv.innerHTML = "No recipes found!";
+            return;
+          }
+
+          resultDiv.innerHTML = "";
+          data.forEach((recipe) => {
+            resultDiv.innerHTML += `
+              <div class="recipe">
+                <h2>${recipe.name}</h2>
+                <img src="${recipe.image}" alt="${recipe.name}" />
+                <p><b>Category:</b> ${recipe.category}</p>
+                <p><b>Area:</b> ${recipe.area}</p>
+                <p>${recipe.instructions.substring(0, 150)}...</p>
+                <a href="${recipe.youtube}" target="_blank">🎥 Watch Video</a>
+              </div>
+            `;
+          });
+        } catch (error) {
+          resultDiv.innerHTML = "Error fetching recipes!";
+        }
+      }
+    </script>
+  </body>
+</html>
